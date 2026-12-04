@@ -1,7 +1,7 @@
 import { configRead } from '../config.js';
 
-export const FAMILY_FILTER_VERSION = 'Pinkfong test 4';
-export const familyFilterStats = { blocked: 0, responses: 0, tiles: 0, reads: 0, sample: '' };
+export const FAMILY_FILTER_VERSION = 'Pinkfong test 5';
+export const familyFilterStats = { blocked: 0 };
 const parseFamilyJson = JSON.parse;
 const stringifyFamilyJson = JSON.stringify;
 
@@ -22,7 +22,7 @@ function collectText(value, texts) {
   } else if (value && typeof value === 'object') {
     for (const key of Object.keys(value)) {
       // Read display text, rather than URLs, thumbnails or tracking data.
-      if (['text', 'simpleText', 'label', 'accessibilityData', 'runs'].includes(key)) {
+      if (['text', 'simpleText', 'label', 'accessibilityData', 'runs', 'content', 'metadata', 'metadataRows', 'metadataParts', 'contentMetadataViewModel'].includes(key)) {
         collectText(value[key], texts);
       }
     }
@@ -39,16 +39,17 @@ function collectChannelIds(value, ids) {
 
 export function shouldBlockFamilyItem(item) {
   if (!configRead('familyKidsMode') || !item || typeof item !== 'object') return false;
-  const renderer = item.tileRenderer || item.videoRenderer || item.gridVideoRenderer ||
+  const renderer = item.lockupViewModel || item.tileRenderer || item.videoRenderer || item.gridVideoRenderer ||
     item.compactVideoRenderer || item.channelRenderer || item.gridChannelRenderer ||
     item.playlistRenderer || item.gridPlaylistRenderer;
   if (!renderer) return false;
-  familyFilterStats.tiles++;
 
   const videoId = renderer.onSelectCommand?.watchEndpoint?.videoId || renderer.videoId || renderer.contentId;
   if ((configRead('familyBlockedVideoIds') || []).includes(videoId)) return true;
 
   const channelIds = [];
+  if (renderer.contentType === 'LOCKUP_CONTENT_TYPE_CHANNEL') channelIds.push(renderer.contentId);
+  collectChannelIds(renderer.rendererContext?.commandContext, channelIds);
   collectChannelIds(renderer.metadata, channelIds);
   collectChannelIds(renderer.navigationEndpoint, channelIds);
   collectChannelIds(renderer.onSelectCommand?.browseEndpoint, channelIds);
@@ -59,6 +60,11 @@ export function shouldBlockFamilyItem(item) {
   if ((configRead('familyBlockedChannelIds') || []).some(id => channelIds.includes(id))) return true;
 
   const texts = [];
+  const lockupMetadata = renderer.metadata?.lockupMetadataViewModel;
+  if (lockupMetadata) {
+    collectText(lockupMetadata.title, texts);
+    collectText(lockupMetadata.metadata, texts);
+  }
   const metadata = renderer.metadata?.tileMetadataRenderer;
   if (metadata) {
     collectText(metadata.title, texts);
@@ -82,7 +88,6 @@ export function shouldBlockFamilyItem(item) {
 // Cover search, grids, shelves and continuations without depending on their paths.
 export function filterFamilyResponse(value) {
   if (!configRead('familyKidsMode')) return value;
-  familyFilterStats.responses++;
   function visit(node) {
     if (!node || typeof node !== 'object') return;
     for (const key of Object.keys(node)) {
@@ -111,7 +116,6 @@ console.warn('[TizenTube Family Controls]', FAMILY_FILTER_VERSION, {
 // YouTube may retain its JSON parser before the userscript loads. Filter the
 // network response too, so those callers cannot bypass the Family filter.
 export function filterFamilyJsonText(text) {
-  familyFilterStats.reads++;
   if (!configRead('familyKidsMode') || !text || !text.includes('Renderer')) return text;
   try {
     const prefix = text.startsWith(")]}'") ? text.slice(0, text.indexOf('\n') + 1) : '';

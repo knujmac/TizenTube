@@ -1,0 +1,194 @@
+{
+  "channel": {
+    "lockupViewModel": {
+      "metadata": {
+        "lockupMetadataViewModel": {
+          "title": {
+            "content": "Baby Shark - Pinkfong Kids’ Songs & Stories"
+          },
+          "metadata": {
+            "contentMetadataViewModel": {
+              "metadataRows": [
+                {
+                  "metadataParts": [
+                    {
+                      "text": {
+                        "content": "@Pinkfong"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "metadataParts": [
+                    {
+                      "text": {
+                        "content": "85.5M subscribers"
+                      },
+                      "accessibilityLabel": "85.5 million subscribers"
+                    }
+                  ]
+                }
+              ],
+              "delimiter": " • "
+            }
+          },
+          "metadataStyling": {
+            "metadataAlignment": "LOCKUP_METADATA_ALIGNMENT_CENTER",
+            "titleStyling": {
+              "fontColor": {
+                "ytSysColorBaselineReference": "YT_SYS_COLOR_BASELINE_REFERENCE_TEXT_SECONDARY"
+              }
+            },
+            "contentMetadataStyling": {
+              "fontSize": {
+                "ytSysTypographyTypestackReference": "YT_SYS_TYPOGRAPHY_TYPESTACK_REFERENCE_BODY_S_DEFAULT"
+              },
+              "fontColor": {
+                "ytSysColorBaselineReference": "YT_SYS_COLOR_BASELINE_REFERENCE_TEXT_SECONDARY"
+              }
+            }
+          }
+        }
+      },
+      "contentId": "UCcdwLMPsaU2ezNSJU1nFoBQ",
+      "contentType": "LOCKUP_CONTENT_TYPE_CHANNEL",
+      "rendererContext": {
+        "commandContext": {
+          "onTap": {
+            "innertubeCommand": {
+              "browseEndpoint": {
+                "browseId": "UCcdwLMPsaU2ezNSJU1nFoBQ"
+              }
+            }
+          },
+          "onLongPress": {
+            "innertubeCommand": {
+              "showMenuCommand": {
+                "menu": {
+                  "menuRenderer": {
+                    "items": [
+                      {
+                        "menuNavigationItemRenderer": {
+                          "text": {
+                            "runs": [
+                              {
+                                "text": "View channel"
+                              }
+                            ]
+                          },
+                          "navigationEndpoint": {
+                            "browseEndpoint": {
+                              "browseId": "UCcdwLMPsaU2ezNSJU1nFoBQ"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "video": {
+    "lockupViewModel": {
+      "metadata": {
+        "lockupMetadataViewModel": {
+          "title": {
+            "content": "[BEST] Pinkfong Wonderstar Compilation🌟 | Mango Bird and More | Kids Animation | Hogi Pinkfong"
+          },
+          "metadata": {
+            "contentMetadataViewModel": {
+              "metadataRows": [
+                {
+                  "metadataParts": [
+                    {
+                      "text": {
+                        "content": "Hogi! Pinkfong - Learn & Play"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "metadataParts": [
+                    {
+                      "text": {
+                        "content": "3.3M views"
+                      }
+                    },
+                    {
+                      "text": {
+                        "content": "2 months ago"
+                      },
+                      "accessibilityLabel": "2 months ago"
+                    }
+                  ]
+                }
+              ],
+              "delimiter": " • "
+            }
+          },
+          "metadataStyling": {
+            "titleStyling": {
+              "fontColor": {
+                "ytSysColorBaselineReference": "YT_SYS_COLOR_BASELINE_REFERENCE_TEXT_SECONDARY"
+              }
+            },
+            "contentMetadataStyling": {
+              "fontSize": {
+                "ytSysTypographyTypestackReference": "YT_SYS_TYPOGRAPHY_TYPESTACK_REFERENCE_BODY_S_DEFAULT"
+              },
+              "fontColor": {
+                "ytSysColorBaselineReference": "YT_SYS_COLOR_BASELINE_REFERENCE_TEXT_SECONDARY"
+              }
+            }
+          }
+        }
+      },
+      "contentId": "AeREVh2g6sY",
+      "contentType": "LOCKUP_CONTENT_TYPE_VIDEO",
+      "rendererContext": {
+        "commandContext": {
+          "onTap": {
+            "innertubeCommand": {
+              "watchEndpoint": {
+                "videoId": "AeREVh2g6sY"
+              }
+            }
+          },
+          "onLongPress": {
+            "innertubeCommand": {
+              "showMenuCommand": {
+                "menu": {
+                  "menuRenderer": {
+                    "items": [
+                      {
+                        "menuNavigationItemRenderer": {
+                          "text": {
+                            "runs": [
+                              {
+                                "text": "Go to channel"
+                              }
+                            ]
+                          },
+                          "navigationEndpoint": {
+                            "browseEndpoint": {
+                              "browseId": "UCOVY28BaODA4pvyz_9jM5OA"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

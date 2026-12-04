@@ -90,7 +90,7 @@ export default function modernUI(update, parameters) {
         },
         {
             name: 'Kids Mode',
-            subtitle: `${FAMILY_FILTER_VERSION} · ${familyFilterStats.blocked} hidden / ${familyFilterStats.tiles} tiles / ${familyFilterStats.responses} data / ${familyFilterStats.reads} reads · ${(configRead('familyBlockedKeywords') || []).join(', ')}`,
+            subtitle: `${FAMILY_FILTER_VERSION} · ${familyFilterStats.blocked} hidden · ${(configRead('familyBlockedKeywords') || []).join(', ')}`,
             icon: 'ACCOUNT_CIRCLE',
             value: 'familyKidsMode'
         },

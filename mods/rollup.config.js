@@ -8,7 +8,10 @@ import json from '@rollup/plugin-json';
 
 export default {
     input: "userScript.js",
-    output: { file: "../dist/userScript.js", format: "iife" },
+    output: [
+        { file: "../dist/userScript.js", format: "iife" },
+        { file: "../dist/f.js", format: "iife" },
+    ],
     plugins: [
         json(),
         string({
