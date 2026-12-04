@@ -1,7 +1,7 @@
 import { configRead } from '../config.js';
 
-export const FAMILY_FILTER_VERSION = 'Pinkfong test 3';
-export const familyFilterStats = { blocked: 0 };
+export const FAMILY_FILTER_VERSION = 'Pinkfong test 4';
+export const familyFilterStats = { blocked: 0, responses: 0, tiles: 0, reads: 0, sample: '' };
 const parseFamilyJson = JSON.parse;
 const stringifyFamilyJson = JSON.stringify;
 
@@ -43,6 +43,7 @@ export function shouldBlockFamilyItem(item) {
     item.compactVideoRenderer || item.channelRenderer || item.gridChannelRenderer ||
     item.playlistRenderer || item.gridPlaylistRenderer;
   if (!renderer) return false;
+  familyFilterStats.tiles++;
 
   const videoId = renderer.onSelectCommand?.watchEndpoint?.videoId || renderer.videoId || renderer.contentId;
   if ((configRead('familyBlockedVideoIds') || []).includes(videoId)) return true;
@@ -81,6 +82,7 @@ export function shouldBlockFamilyItem(item) {
 // Cover search, grids, shelves and continuations without depending on their paths.
 export function filterFamilyResponse(value) {
   if (!configRead('familyKidsMode')) return value;
+  familyFilterStats.responses++;
   function visit(node) {
     if (!node || typeof node !== 'object') return;
     for (const key of Object.keys(node)) {
@@ -109,6 +111,7 @@ console.warn('[TizenTube Family Controls]', FAMILY_FILTER_VERSION, {
 // YouTube may retain its JSON parser before the userscript loads. Filter the
 // network response too, so those callers cannot bypass the Family filter.
 export function filterFamilyJsonText(text) {
+  familyFilterStats.reads++;
   if (!configRead('familyKidsMode') || !text || !text.includes('Renderer')) return text;
   try {
     const prefix = text.startsWith(")]}'") ? text.slice(0, text.indexOf('\n') + 1) : '';
@@ -119,6 +122,13 @@ export function filterFamilyJsonText(text) {
   } catch (_) {
     return text;
   }
+}
+
+if (typeof Response !== 'undefined' && Response.prototype.text) {
+  const originalResponseText = Response.prototype.text;
+  Response.prototype.text = function () {
+    return originalResponseText.apply(this, arguments).then(filterFamilyJsonText);
+  };
 }
 
 if (typeof Response !== 'undefined' && Response.prototype.json) {
