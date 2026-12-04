@@ -64,7 +64,7 @@ const defaultConfig = {
   isClock12HourFormat: false,
   clockShowSeconds: false,
   familyKidsMode: false,
-  familyBlockedKeywords: ['blippi'],
+  familyBlockedKeywords: ['blippi', 'pinkfong', 'pink fong'],
   familyBlockedChannelIds: [],
   familyBlockedVideoIds: [],
   familyRemoveShorts: true,
@@ -78,6 +78,18 @@ try {
 } catch (err) {
   console.warn('Config read failed:', err);
   localConfig = defaultConfig;
+}
+
+// Apply new keyword defaults once, including for TVs with saved settings.
+if ((localConfig.familyBlockedKeywordsVersion || 0) < 1) {
+  const keywords = localConfig.familyBlockedKeywords || defaultConfig.familyBlockedKeywords;
+  localConfig.familyBlockedKeywords = Array.from(new Set([
+    ...keywords,
+    'pinkfong',
+    'pink fong',
+  ]));
+  localConfig.familyBlockedKeywordsVersion = 1;
+  window.localStorage[CONFIG_KEY] = JSON.stringify(localConfig);
 }
 
 export function configRead(key) {
