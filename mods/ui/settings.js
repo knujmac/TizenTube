@@ -1,4 +1,5 @@
 import { configRead } from '../config.js';
+import { FAMILY_FILTER_VERSION } from '../features/familyControls.js';
 import { showModal, buttonItem, overlayPanelItemListRenderer, scrollPaneRenderer, overlayMessageRenderer, QrCodeRenderer } from './ytUI.js';
 import qrcode from 'qrcode-npm';
 import { t } from 'i18next';
@@ -89,6 +90,7 @@ export default function modernUI(update, parameters) {
         },
         {
             name: 'Kids Mode',
+            subtitle: `${FAMILY_FILTER_VERSION} · ${(configRead('familyBlockedKeywords') || []).join(', ')}`,
             icon: 'ACCOUNT_CIRCLE',
             value: 'familyKidsMode'
         },

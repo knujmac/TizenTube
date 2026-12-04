@@ -1,4 +1,5 @@
 import { configRead } from '../config.js';
+import { filterFamilyResponse, shouldBlockFamilyItem } from './familyControls.js';
 import Chapters from '../ui/chapters.js';
 import resolveCommand from '../resolveCommand.js';
 import { timelyAction, longPressData, MenuServiceItemRenderer, ShelfRenderer, TileRenderer, ButtonRenderer } from '../ui/ytUI.js';
@@ -18,6 +19,7 @@ const origParse = JSON.parse;
 JSON.parse = function () {
   const r = origParse.apply(this, arguments);
   try {
+    filterFamilyResponse(r);
     const adBlockEnabled = configRead('enableAdBlock');
     const signinReminderEnabled = configRead('enableSigninReminder');
 
@@ -433,69 +435,10 @@ function addLongPress(items) {
   }
 }
 
-function normalizeFamilyText(value) {
-  return String(value || '')
-    .normalize('NFKD')
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
 function hideVideo(items) {
   return items.filter(item => {
+    if (shouldBlockFamilyItem(item)) return false;
     if (!item.tileRenderer) return true;
-
-    if (configRead('familyKidsMode')) {
-      const videoId =
-        item.tileRenderer.contentId ||
-        item.tileRenderer.onSelectCommand?.watchEndpoint?.videoId ||
-        '';
-
-      const channelId =
-        item.tileRenderer.metadata?.tileMetadataRenderer?.lines?.[0]
-          ?.lineRenderer?.items?.[0]?.lineItemRenderer?.navigationEndpoint
-          ?.browseEndpoint?.browseId ||
-        '';
-
-      const blockedVideoIds = configRead('familyBlockedVideoIds') || [];
-      const blockedChannelIds = configRead('familyBlockedChannelIds') || [];
-
-      if (blockedVideoIds.includes(videoId)) {
-        return false;
-      }
-
-      if (blockedChannelIds.includes(channelId)) {
-        return false;
-      }
-
-      const title =
-        item.tileRenderer.metadata?.tileMetadataRenderer?.title?.simpleText ||
-        item.tileRenderer.metadata?.tileMetadataRenderer?.title?.runs?.map(run => run.text).join(' ') ||
-        '';
-
-      const subtitleNode =
-        item.tileRenderer.metadata?.tileMetadataRenderer?.lines?.[0]
-          ?.lineRenderer?.items?.[0]?.lineItemRenderer?.text;
-
-      const subtitle =
-        subtitleNode?.simpleText ||
-        subtitleNode?.runs?.map(run => run.text).join(' ') ||
-        '';
-
-      const searchableText = normalizeFamilyText(`${title} ${subtitle}`);
-
-      const blockedKeywords = configRead('familyBlockedKeywords') || [];
-
-      const matchesBlockedKeyword = blockedKeywords.some(keyword => {
-        const normalizedKeyword = normalizeFamilyText(keyword);
-        return normalizedKeyword && searchableText.includes(normalizedKeyword);
-      });
-
-      if (matchesBlockedKeyword) {
-        return false;
-      }
-    }
 
     const progressBar =
       item.tileRenderer.header?.tileHeaderRenderer?.thumbnailOverlays
