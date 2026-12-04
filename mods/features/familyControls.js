@@ -1,6 +1,9 @@
 import { configRead } from '../config.js';
 
-export const FAMILY_FILTER_VERSION = 'Pinkfong test 2';
+export const FAMILY_FILTER_VERSION = 'Pinkfong test 3';
+export const familyFilterStats = { blocked: 0 };
+const parseFamilyJson = JSON.parse;
+const stringifyFamilyJson = JSON.stringify;
 
 function normalizeFamilyText(value) {
   return String(value || '')
@@ -83,7 +86,11 @@ export function filterFamilyResponse(value) {
     for (const key of Object.keys(node)) {
       const child = node[key];
       if (Array.isArray(child)) {
-        node[key] = child.filter(item => !shouldBlockFamilyItem(item));
+        node[key] = child.filter(item => {
+          if (!shouldBlockFamilyItem(item)) return true;
+          familyFilterStats.blocked++;
+          return false;
+        });
         node[key].forEach(visit);
       } else {
         visit(child);
@@ -98,3 +105,57 @@ console.warn('[TizenTube Family Controls]', FAMILY_FILTER_VERSION, {
   kidsMode: configRead('familyKidsMode'),
   blockedKeywords: configRead('familyBlockedKeywords'),
 });
+
+// YouTube may retain its JSON parser before the userscript loads. Filter the
+// network response too, so those callers cannot bypass the Family filter.
+export function filterFamilyJsonText(text) {
+  if (!configRead('familyKidsMode') || !text || !text.includes('Renderer')) return text;
+  try {
+    const prefix = text.startsWith(")]}'") ? text.slice(0, text.indexOf('\n') + 1) : '';
+    const value = parseFamilyJson(text.slice(prefix.length));
+    const before = familyFilterStats.blocked;
+    filterFamilyResponse(value);
+    return familyFilterStats.blocked === before ? text : prefix + stringifyFamilyJson(value);
+  } catch (_) {
+    return text;
+  }
+}
+
+if (typeof Response !== 'undefined' && Response.prototype.json) {
+  const originalResponseJson = Response.prototype.json;
+  Response.prototype.json = function () {
+    return originalResponseJson.apply(this, arguments).then(filterFamilyResponse);
+  };
+}
+
+if (typeof XMLHttpRequest !== 'undefined') {
+  const prototype = XMLHttpRequest.prototype;
+  const responseText = Object.getOwnPropertyDescriptor(prototype, 'responseText');
+  const response = Object.getOwnPropertyDescriptor(prototype, 'response');
+  const cache = new WeakMap();
+  function filteredText(xhr, text) {
+    if (!configRead('familyKidsMode') || !/\/youtubei\//.test(xhr.responseURL || '')) return text;
+    const previous = cache.get(xhr);
+    if (previous?.original === text) return previous.filtered;
+    const filtered = filterFamilyJsonText(text);
+    cache.set(xhr, { original: text, filtered });
+    return filtered;
+  }
+  if (responseText?.get && responseText.configurable) {
+    Object.defineProperty(prototype, 'responseText', {
+      ...responseText,
+      get() { return filteredText(this, responseText.get.call(this)); },
+    });
+  }
+  if (response?.get && response.configurable) {
+    Object.defineProperty(prototype, 'response', {
+      ...response,
+      get() {
+        const value = response.get.call(this);
+        if (!/\/youtubei\//.test(this.responseURL || '')) return value;
+        if (this.responseType === 'json') return filterFamilyResponse(value);
+        return typeof value === 'string' ? filteredText(this, value) : value;
+      },
+    });
+  }
+}
